@@ -1,0 +1,70 @@
+﻿**********************
+Début de la transcription Windows PowerShell
+Heure de début : 20261029154857
+Nom d'utilisateur : DESKTOP-LJAAA5A\hp
+Utilisateur runAs :  DESKTOP-LJAAA5A\hp
+Nom de la configuration : 
+Ordinateur : DESKTOP-LJAAA5A (Microsoft Windows NT 10.0.19045.0)
+Application hôte : C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+ID de processus : 15656
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcription démarrée, le fichier de sortie est reports\preuves_tp6.txt
+PS C:\Users\hp\Desktop\tp-mlops>
+(.venv) Get-ChildItem src\h2o_automl.py, src\flaml_automl.py, src\client.py, models\model_flaml.pkl | Select-Object Name, Length, LastWriteTime
+
+Name            Length LastWriteTime
+----            ------ -------------
+h2o_automl.py     1644 10/29/2026 3:05:09 PM
+flaml_automl.py   1190 10/29/2026 3:41:57 PM
+client.py          688 10/29/2026 3:40:57 PM
+model_flaml.pkl  44132 10/29/2026 3:42:24 PM
+
+
+PS C:\Users\hp\Desktop\tp-mlops>
+(.venv) foreach ($p in 5000,54321,8100,8101) { "$p : " + (Test-NetConnection 127.0.0.1 -Port $p -WarningAction SilentlyContinue).TcpTestSucceeded }
+5000 : True
+54321 : True
+8100 : True
+8101 : True
+PS C:\Users\hp\Desktop\tp-mlops>
+(.venv) @'
+import mlflow
+from mlflow import MlflowClient
+mlflow.set_tracking_uri('http://127.0.0.1:5000')
+c = MlflowClient()
+for n in ('fraude-h2o', 'fraude-flaml'):
+    mv = c.get_model_version_by_alias(n, 'production')
+    print(n, '-> alias production = version', mv.version)
+exp = c.get_experiment_by_name('tp6-automl-deploiement')
+for r in c.search_runs([exp.experiment_id]):
+    print(r.info.run_name, '| outil =', r.data.params.get('outil'), '| F1 =', round(r.data.metrics['f1'], 4))
+'@ | python -
+fraude-h2o -> alias production = version 1
+fraude-flaml -> alias production = version 2
+flaml-25-essais | outil = flaml | F1 = 0.8359
+flaml-25-essais | outil = flaml | F1 = 0.8359
+h2o-automl-10-modeles | outil = h2o | F1 = 0.8623
+PS C:\Users\hp\Desktop\tp-mlops>
+(.venv) python src/client.py 8100
+reponse : 200 {'predictions': [{'predict': 1, 'p0': 1.2088511188834694e-05, 'p1': 0.9999879114888112}]}
+mediane 534.5 ms
+p95  569.8 ms
+PS C:\Users\hp\Desktop\tp-mlops>
+(.venv) python src/client.py 8101
+reponse : 200 {'predictions': [1]}
+mediane 17.3 ms
+p95  34.1 ms
+PS C:\Users\hp\Desktop\tp-mlops>
+(.venv) Stop-Transcript
+**********************
+Fin de la transcription Windows PowerShell
+Heure de fin : 20261029155047
+**********************
